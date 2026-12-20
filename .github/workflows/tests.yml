@@ -1,0 +1,32 @@
+# Compiles test-suite.ly, the library's own check that every feature still
+# engraves. A LilyPond error fails the job; the PDF is kept as an artifact so the
+# visual check the suite asks for can be done from the run page.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lilypond
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq lilypond
+      - name: lilypond test-suite.ly
+        run: |
+          mkdir -p out
+          lilypond -dno-point-and-click -o out/test-suite test-suite.ly
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-suite-pdf
+          path: out/test-suite.pdf
